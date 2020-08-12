@@ -1,5 +1,3 @@
-# Getting Started
-
 ### Installation
 GraphQL Mesh Plus comes in multiple packages, which you should install according to your needs.
 
