@@ -7,7 +7,7 @@ To get started with the basics, install the following:
 $ npm install graphql @graphql-mesh-plus/runtime @graphql-mesh-plus/cli
 ```
 
-Then, you need to install a Mesh handler or write your own, according to your API needs. Several Mesh plugins are provided in the `packages` directory, and you can learn more about by reading their individual readmes.
+Then, you need to install a Mesh handler or write your own, according to your API needs. Several Mesh plugins are provided in the `packages` directory, and you can learn more about them by reading their individual readmes.
 
 For example, if you wish to use OpenAPI handler, install the handler that matches your needs:
 
