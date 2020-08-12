@@ -12,7 +12,7 @@ Then, you need to install a Mesh handler or write your own, according to your AP
 For example, if you wish to use OpenAPI handler, install the handler that matches your needs:
 
 ```
-$ npm install graphql @graphql-mesh-plus/openapi
+$ npm install @graphql-mesh-plus/openapi
 ```
 
 Then, this handler will be available for you to use in your config file.
