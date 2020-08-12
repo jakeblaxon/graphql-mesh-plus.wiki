@@ -51,7 +51,7 @@ mesh:
 ```
 Here we are using the `postgres` handler to load a graphql schema from a postgres db with postgraphile. We pass in the necessary configurations to the handler under the handler's name, which gets passed as `options.config` to the `postgres` plugin. We haven't specified a `plugins` field because GraphQL Mesh Plus offers a postgres handler out of the box (that works the same way as the [posgtres handler](https://graphql-mesh.com/docs/handlers/postgraphile) provided by graphql-mesh).
 
-However, let's say the default postgres handler plugin isn't powerful enough to meet your specifications. You need to pass in additional configuration that it doesn't support. That's okay, we can write our own postgres handler:
+However, let's say the default postgres handler plugin isn't powerful enough to meet your specifications. You need to pass in additional configuration that it doesn't support. That's okay, we can write our own postgres handler and use that instead:
 ```yaml
 plugins:
   - postgres: ./my-postgres-handler.js
