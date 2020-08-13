@@ -36,6 +36,7 @@ Plugins are functions in js and have the following type:
 ```js
 (options: {...}) => GraphQLSchema | Promise<GraphQLSchema>
 ```
+*For more details, see the [custom plugins page](https://github.com/jakeblaxon/graphql-mesh-plus/wiki/Custom-Plugins).*
 
 Each plugin returns a graphql-js schema that represents the composed schema(s) up to that point. For example, if you write a transform plugin, you will need to apply the transform to `options.schema` yourself within the plugin and return the resulting schema.
 
