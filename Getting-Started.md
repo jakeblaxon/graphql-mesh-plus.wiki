@@ -7,56 +7,47 @@ To get started with the basics, install the following:
 $ npm install graphql graphql-mesh-plus @graphql-mesh-plus/cli
 ```
 
-Then, you need to install a Mesh handler or write your own, according to your API needs. Several Mesh plugins are provided in the `packages` directory, and you can learn more about them by reading their individual readmes.
-
-For example, if you wish to use OpenAPI handler, install the handler that matches your needs:
-
-```
-$ npm install @graphql-mesh-plus/openapi
-```
-
-Then, this handler will be available for you to use in your config file.
-
 ### Basic Usage
 GraphQL Mesh Plus works very similarly to graphql-mesh, and you can learn much about how to use it by referencing their [basic usage guide](https://graphql-mesh.com/docs/getting-started/basic-example/).
 
 There are some key differences though. Namely, you can add an optional `plugins` field to your `.meshrc.yaml` file that maps plugin names to their respective path locations.
 
-```yaml
-plugins:
-  - openapi: "@graphql-mesh-plus/openapi"
-
-mesh:
-  sources:
-    - name: Wiki
-      handler:
-        openapi:
-          source: https://api.apis.guru/v2/specs/wikimedia.org/1.0.0/swagger.yaml
-```
-
-In the case above, the `plugins` mapping is optional, because graphql-mesh-plus knows to automatically look for a plugin at the `@graphql-mesh-plus/[plugin name]` path. Let's add a custom transform plugin to our mesh.
+Let's write a custom handler. We will use the `@graphql-mesh/openapi` handler as our base, but we will put it into the form of a plugin that graphql-mesh-plus expects.
 
 ```js
-// src/transforms.js
+// plugins.js
 
-exports.removeRootTypes = options => {
+const openApiHandler = require("@graphql-mesh/openapi");
+const InMemoryLRUCache = require("@graphql-mesh/cache-inmemory-lru");
+const { wrapSchema } = require("@graphql-tools/wrap");
 
-}
+exports.openApi = (options) =>
+  openApiHandler
+    .getMeshSource({
+      name: options.sourceName,
+      config: options.config,
+      cache: new InMemoryLRUCache(),
+    })
+    .then((result) =>
+      wrapSchema({
+        schema: result.schema,
+        executor: result.executor,
+        subscriber: result.subscriber,
+      })
+    );
 ```
+
+Here we export `openApi`, which is a function that takes in an `options` object and returns a schema promise based on those options. Our `.meshrc.yaml` file should look like the following:
+
 ```yaml
 plugins:
-  - openapi: "@graphql-mesh-plus/openapi"
-  - removeRootTypes: "./src/transforms#removeRootTypes"
+  - openapi: "plugins#openApi"
 
 mesh:
-  sources:
-    - name: Wiki
-      handler:
-        openapi:
-          source: https://api.apis.guru/v2/specs/wikimedia.org/1.0.0/swagger.yaml
-      transforms:
-        - removeRootTypes:
-            rootTypes:
-              - Mutation
-              - Subscription
+  name: Mesh
+  handler:
+    openapi:
+      source: https://api.apis.guru/v2/specs/wikimedia.org/1.0.0/swagger.yaml
 ```
+
+Because we map the plugin name `openapi` to the function found at `plugins#openApi`, graphql-mesh-plus knows to call this function as a handler and pass in the custom configuration underneath the handler name as `options.config`. We can host this schema through the command line simply by running `npx mesh serve`.
