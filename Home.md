@@ -8,24 +8,29 @@ plugins:
   - [plugin name]: [path to plugin module]
 
 mesh*:
+  name*: "MeshName"
   merger:
     [merger name]:
       [merger config]
   sources*:
-    - name: "SourceName"
+    - name: "SourceName1"
       handler:
         [handler name]*:
           [handler config]
       transforms:
         - [transform name]:
             [transform config]
+    - name: "SourceName2"
+      merger: ...
+      sources*: ...
+      transforms: ...
   transforms:
     - [transform name]:
         [transform config]
 ```
 *The fields with a `*` are required.
 
-GraphQL Mesh Plus will load each plugin from the paths provided under the `plugins` field and pass in their respective configurations. It will then use these plugins to compose a graphql schema.
+GraphQL Mesh Plus will load each plugin from the paths provided under the `plugins` field and pass in their respective configurations. It will then use these plugins to compose a graphql schema. Note how a source can either contain a handler, or it can contain a merger with additional sources. This allows you to nest graphql mesh configurations to any depth.
 
 Plugins are functions in js and have the following type:
 ```js
@@ -38,6 +43,7 @@ Each plugin returns a graphql-js schema that represents the composed schema(s) u
 Start by creating your  `.meshrc.yaml` file. In this example, we will create a graphql schema from a postgres db and apply a prefix to each type.
 ```yaml
 mesh:
+  name: Example
   sources:
     - name: World
       handler:
@@ -57,6 +63,7 @@ plugins:
   - postgres: ./my-postgres-handler.js
 
 mesh:
+  name: Example
   sources:
     - name: World
       handler:
