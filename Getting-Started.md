@@ -51,3 +51,43 @@ mesh:
 ```
 
 Because we map the plugin name `openapi` to the function found at `plugins#openApi`, graphql-mesh-plus knows to call this function as a handler and pass in the custom configuration underneath the handler name as `options.config`. We can host this schema through the command line simply by running `npx mesh serve`.
+
+### Advanced Usage
+The `graphql-mesh-library` exports the following function:
+```ts
+function loadMesh(options?: {
+  config?: MeshConfig;
+  configName?: string;
+  dir?: string;
+  pluginLoader?: PluginLoader;
+}): Promise<GraphQLSchema>
+```
+This function allows you to create a graphql schema built by graphql-mesh-plus. If you pass in nothing for the `options` parameter, the function will automatically look in your project's root directory for a `.meshrc.yaml` file and load it. You can specify the file name and path with `configName` and `dir` respectively. You can also directly pass in a `config` object, which is the json object that the yaml file represents. If you'd like to override the plugin mapping, you can pass in your own `pluginLoader` object. This allows you to call plugins that are already loaded in the execution context, so you don't need to load them from a file path.
+
+The main structure of your `.meshrc.yaml` file revolves around the `source` configuration object, which has the following type:
+```ts
+export type PluginConfig = string | Record<string, any>;
+
+export type HandlerSourceConfig = {
+  name: string;
+  handler: PluginConfig;
+  transforms?: PluginConfig[];
+};
+
+export type MergerSourceConfig = {
+  name: string;
+  sources: SourceConfig[];
+  merger?: PluginConfig;
+  transforms?: PluginConfig[];
+};
+
+export type SourceConfig = HandlerSourceConfig | MergerSourceConfig;
+```
+Notice how a source can either contain a single handler, or it can contain a merger that merges together several sources within it. Your overall `.meshrc.yaml` file therefore has the following type:
+```ts
+export type MeshConfig = {
+  mesh: SourceConfig;
+  plugins?: Record<string, string>[];
+};
+```
+As long as you structure your `.meshrc.yaml` file in this way, you shouldn't encounter any validation problems.
