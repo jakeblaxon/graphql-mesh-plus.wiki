@@ -13,14 +13,14 @@ mesh*:
     [merger name]:
       [merger config]
   sources*:
-    - name: "SourceName1"
+    - name*: "SourceName1"
       handler:
         [handler name]*:
           [handler config]
       transforms:
         - [transform name]:
             [transform config]
-    - name: "SourceName2"
+    - name*: "SourceName2"
       merger: ...
       sources*: ...
       transforms: ...
