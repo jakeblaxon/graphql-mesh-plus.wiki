@@ -1,5 +1,3 @@
-# Custom Plugins
-
 Mesh plugins come in 3 forms.
 
 ### Handler Plugins
