@@ -18,6 +18,7 @@ Let's write a custom handler. We will use the `@graphql-mesh/openapi` handler as
 // plugins.js
 
 const openApiHandler = require("@graphql-mesh/openapi");
+const InMemoryLRUCache = require("@graphql-mesh/cache-inmemory-lru");
 const { wrapSchema } = require("@graphql-tools/wrap");
 
 exports.openApi = (options) =>
@@ -25,6 +26,7 @@ exports.openApi = (options) =>
     .getMeshSource({
       name: options.sourceName,
       config: options.config,
+      cache: new InMemoryLRUCache(),
     })
     .then((result) => wrapSchema(result));
 ```
