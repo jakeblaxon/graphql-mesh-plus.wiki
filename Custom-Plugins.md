@@ -37,6 +37,9 @@ type MergerPlugin = (options: {
 ```
 `options.sources` is a list of schemas with their corresponding names to merge together.
 
+### Design Considerations
+The plugin should wrap everything into the schema, including the resolvers, executor, and subscriber. If you need to add to a request's context object, make it as isolated as possible. Consider using symbols instead of strings as context keys to avoid any chance of namespace collisions. Since no context builder is provided by the framework, you will need to use a technique that adds to the context dynamically at runtime, such as composing the resolvers to check if the context contains the required objects in question and adds it if not.
+
 ### Details
 Plugins get called in their proper contexts based on their mappings and locations in your `mesh.yaml` file. The `options.config` object is always the object represented by the yaml configuration directly under the plugin name. If there is no configuration and the plugin name is a string, this value is `null`.
 
